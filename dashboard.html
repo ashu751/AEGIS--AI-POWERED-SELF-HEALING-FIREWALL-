@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS — AI Firewall</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ════════════════════════════════════════════
+   AEGIS — Clean Pro Dashboard
+   Theme: Slate/White with electric blue accent
+   ════════════════════════════════════════════ */
+:root {
+  --bg:        #f1f5f9;
+  --bg2:       #e8edf5;
+  --surface:   #ffffff;
+  --surface2:  #f8fafc;
+  --border:    #e2e8f0;
+  --border2:   #cbd5e1;
+
+  --blue:      #2563eb;
+  --blue2:     #1d4ed8;
+  --blue-pale: #eff6ff;
+  --blue-mid:  #dbeafe;
+
+  --green:     #16a34a;
+  --green-pale:#f0fdf4;
+  --red:       #dc2626;
+  --red-pale:  #fef2f2;
+  --orange:    #ea580c;
+  --orange-pale:#fff7ed;
+  --purple:    #7c3aed;
+  --yellow:    #ca8a04;
+  --slate:     #0f172a;
+  --slate2:    #1e293b;
+  --slate3:    #334155;
+
+  --text:      #0f172a;
+  --text2:     #475569;
+  --text3:     #94a3b8;
+  --text4:     #cbd5e1;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow:    0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.05);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,.1);
+
+  --radius:    10px;
+  --radius-sm: 6px;
+  --font:      'Plus Jakarta Sans', sans-serif;
+  --mono:      'IBM Plex Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:13px; }
+body { background:var(--bg); color:var(--text); font-family:var(--font); min-height:100vh; }
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed; left:0; top:0; bottom:0; width:220px;
+  background: var(--slate);
+  display: flex; flex-direction:column;
+  z-index: 50;
+  box-shadow: 4px 0 24px rgba(0,0,0,.15);
+}
+
+.sb-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sb-logo-text {
+  font-size: 22px; font-weight: 800; letter-spacing: 3px;
+  color: #fff;
+  font-family: var(--mono);
+}
+.sb-logo-sub {
+  font-size: 10px; color: rgba(255,255,255,.3);
+  font-family: var(--mono); letter-spacing: 1.5px;
+  margin-top: 3px;
+}
+
+.sb-model-chip {
+  margin: 12px 14px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  background: rgba(37,99,235,.2); border: 1px solid rgba(37,99,235,.3);
+}
+.sb-model-chip .mkey { font-size:9px; color:rgba(255,255,255,.4); letter-spacing:1.5px; font-family:var(--mono); margin-bottom:3px; }
+.sb-model-chip .mval { font-size:12px; color:#60a5fa; font-weight:700; font-family:var(--mono); }
+.sb-model-chip .macc { font-size:18px; font-weight:800; color:#fff; letter-spacing:-0.5px; margin-top:2px; }
+
+.sb-nav { flex:1; padding: 8px 10px; overflow-y:auto; }
+.nav-label {
+  font-size:9px; font-weight:700; color:rgba(255,255,255,.25);
+  letter-spacing:2px; text-transform:uppercase;
+  padding: 14px 10px 6px;
+}
+.nav-item {
+  display: flex; align-items:center; gap:10px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  color: rgba(255,255,255,.5); font-size:13px; font-weight:500;
+  cursor:pointer; transition: all .15s; margin-bottom:2px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background:rgba(255,255,255,.06); color:rgba(255,255,255,.8); }
+.nav-item.active {
+  background: rgba(37,99,235,.25); color:#60a5fa;
+  border-color: rgba(37,99,235,.3);
+}
+.nav-item .icon { font-size:15px; width:20px; text-align:center; }
+.nav-badge {
+  margin-left:auto; background:var(--red); color:#fff;
+  border-radius:10px; font-size:9px; font-weight:700;
+  padding: 1px 6px; font-family:var(--mono);
+  animation: pulse 1.5s ease infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.sb-bottom {
+  padding: 12px 10px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.sb-live {
+  display:flex; align-items:center; gap:8px;
+  padding: 8px 12px; border-radius:var(--radius-sm);
+  background: rgba(255,255,255,.04);
+  font-family:var(--mono); font-size:10px; color:rgba(255,255,255,.4);
+}
+.live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:#22c55e; box-shadow:0 0 6px #22c55e;
+  animation: pulse 1.8s ease infinite; flex-shrink:0;
+}
+.live-dot.red { background:var(--red); box-shadow:0 0 6px var(--red); }
+.live-dot.yellow { background:#eab308; box-shadow:0 0 6px #eab308; }
+.sb-reset {
+  display:block; width:100%; margin-top:6px;
+  padding:7px; background:rgba(220,38,38,.12);
+  border:1px solid rgba(220,38,38,.2); border-radius:var(--radius-sm);
+  color:#f87171; font-size:11px; font-weight:600; font-family:var(--font);
+  cursor:pointer; transition:all .15s;
+}
+.sb-reset:hover { background:rgba(220,38,38,.2); }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 220px;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom: 20px;
+}
+.page-title { font-size:20px; font-weight:800; color:var(--text); }
+.page-sub   { font-size:12px; color:var(--text3); margin-top:2px; font-family:var(--mono); }
+
+.tb-right { display:flex; align-items:center; gap:10px; }
+.tb-chip {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 12px; background:var(--surface);
+  border:1px solid var(--border); border-radius:20px;
+  font-family:var(--mono); font-size:11px; color:var(--text2);
+  box-shadow: var(--shadow-sm);
+}
+.status-dot { width:6px;height:6px;border-radius:50%; }
+.status-dot.green { background:#22c55e; box-shadow:0 0 6px #22c55e; }
+.status-dot.red   { background:var(--red); }
+.status-dot.blue  { background:var(--blue); animation:pulse 2s infinite; }
+
+/* ── PANELS ── */
+.panel { display:none; animation: fadeIn .2s ease; }
+.panel.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+
+/* ── CARDS ── */
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.card-head {
+  padding:13px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface);
+}
+.card-title {
+  font-size:12px; font-weight:700; color:var(--text2);
+  letter-spacing:.5px; text-transform:uppercase;
+  display:flex; align-items:center; gap:8px;
+}
+.card-title-icon {
+  width:24px; height:24px; border-radius:6px;
+  background:var(--blue-pale); color:var(--blue);
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+
+/* ── STAT CARDS ── */
+.stat-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:16px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px;
+  box-shadow:var(--shadow); position:relative; overflow:hidden;
+  transition: transform .15s, box-shadow .15s;
+}
+.stat-card:hover { transform:translateY(-1px); box-shadow:var(--shadow-md); }
+.stat-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+  background:var(--c, var(--blue));
+}
+.stat-card .s-lbl {
+  font-size:10px; font-weight:700; color:var(--text3);
+  text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;
+}
+.stat-card .s-val {
+  font-size:28px; font-weight:800; color:var(--text);
+  font-family:var(--mono); line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.stat-card .s-val.colored { color:var(--c, var(--blue)); }
+.stat-card .s-sub { font-size:11px; color:var(--text3); margin-top:4px; }
+.stat-card .s-ico { position:absolute; right:14px; top:14px; font-size:18px; opacity:.2; }
+
+/* ── BADGES ── */
+.badge {
+  display:inline-flex; align-items:center;
+  padding:2px 9px; border-radius:20px;
+  font-size:10px; font-weight:600; font-family:var(--mono);
+}
+.badge-blue   { background:var(--blue-mid);   color:var(--blue); }
+.badge-green  { background:var(--green-pale);  color:var(--green); }
+.badge-red    { background:var(--red-pale);    color:var(--red); }
+.badge-orange { background:var(--orange-pale); color:var(--orange); }
+.badge-gray   { background:var(--bg2);         color:var(--text2); }
+
+/* ── PILL ── */
+.pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:600; font-family:var(--mono); }
+.pill-green  { background:#dcfce7; color:var(--green); }
+.pill-red    { background:#fee2e2; color:var(--red); }
+.pill-blue   { background:#dbeafe; color:var(--blue); }
+.pill-orange { background:#ffedd5; color:var(--orange); }
+.pill-purple { background:#ede9fe; color:var(--purple); }
+.pill-yellow { background:#fef9c3; color:var(--yellow); }
+.pill-gray   { background:var(--bg2); color:var(--text2); }
+
+/* ── LAYOUT HELPERS ── */
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.grid-1-2 { display:grid; grid-template-columns:1fr 2fr; gap:14px; }
+.grid-2-1 { display:grid; grid-template-columns:2fr 1fr; gap:14px; }
+.grid-1-3 { display:grid; grid-template-columns:1fr 3fr; gap:14px; }
+.mb12 { margin-bottom:12px; }
+.mb16 { margin-bottom:16px; }
+
+/* ── OVERVIEW SPECIFIC ── */
+.layer-wrap { padding:10px; max-height:320px; overflow-y:auto; }
+.l-item {
+  border:1px solid var(--border); border-radius:var(--radius-sm);
+  margin-bottom:7px; overflow:hidden; cursor:pointer;
+  transition: border-color .15s;
+}
+.l-item:hover { border-color:var(--blue); }
+.l-item.adaptive { border-color:#fed7aa; }
+.l-item.adaptive:hover { border-color:var(--orange); }
+.l-head {
+  padding:9px 13px; display:flex; align-items:center; gap:9px;
+  background:var(--surface2);
+}
+.l-item.adaptive .l-head { background:var(--orange-pale); }
+.l-name { font-weight:700; font-size:12px; flex:1; font-family:var(--mono); }
+.l-item.adaptive .l-name { color:var(--orange); }
+.l-meta { font-size:10px; color:var(--text3); font-family:var(--mono); display:flex; gap:10px; }
+.l-rules {
+  padding:8px 13px 10px; background:var(--surface);
+  border-top:1px solid var(--border); display:none;
+}
+.l-item.open .l-rules { display:block; }
+.l-rule {
+  font-size:11px; color:var(--text2); padding:2px 0;
+  font-family:var(--mono); display:flex; gap:6px; align-items:center;
+}
+.l-rule::before { content:'▸'; color:var(--orange); }
+.sublayer-wrap { padding-left:18px; position:relative; }
+.sublayer-wrap::before {
+  content:''; position:absolute; left:7px; top:0; bottom:4px;
+  width:1px; background:linear-gradient(#fed7aa,transparent);
+}
+
+/* ── TRAFFIC TABLE ── */
+.tbl-scroll { overflow-y:auto; max-height:500px; }
+.tbl { width:100%; border-collapse:collapse; }
+.tbl th {
+  padding:9px 12px; text-align:left;
+  font-size:10px; font-weight:700; color:var(--text3);
+  text-transform:uppercase; letter-spacing:1px;
+  background:var(--surface2); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:2;
+}
+.tbl td {
+  padding:8px 12px; border-bottom:1px solid rgba(0,0,0,.03);
+  font-family:var(--mono); font-size:11px; color:var(--text);
+}
+.tbl tr:hover td { background:var(--surface2); }
+.tbl tr.atk td { background:rgba(220,38,38,.025); }
+.tbl tr.atk:hover td { background:rgba(220,38,38,.06); }
+.tbl tr.new-row td { animation: rowFlash .5s ease; }
+@keyframes rowFlash { from{background:#dbeafe} to{background:transparent} }
+
+/* ── FEED ── */
+.feed-scroll { max-height:340px; overflow-y:auto; padding:10px; }
+.feed-item {
+  padding:10px 13px; border-radius:var(--radius-sm);
+  margin-bottom:7px; border-left:3px solid var(--red);
+  background:var(--red-pale);
+  animation: slideIn .25s ease;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.feed-item.safe { border-left-color:var(--green); background:var(--green-pale); }
+.feed-time { font-size:10px; color:var(--text3); font-family:var(--mono); margin-bottom:2px; }
+.feed-msg  { font-size:12px; color:var(--text); line-height:1.5; }
+
+/* ── BLOCKED IPs ── */
+.ip-wrap { max-height:280px; overflow-y:auto; padding:10px; }
+.ip-item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 11px; border:1px solid var(--border);
+  border-radius:var(--radius-sm); margin-bottom:5px;
+  background:var(--surface); transition:all .15s;
+}
+.ip-item:hover { border-color:#fca5a5; background:var(--red-pale); }
+.ip-addr { font-family:var(--mono); font-size:11px; color:var(--red); flex:1; font-weight:600; }
+.ip-type { font-size:10px; color:var(--text3); font-family:var(--mono); }
+.ip-conf { font-size:10px; color:var(--text3); font-family:var(--mono); }
+.unblock-btn {
+  padding:2px 8px; border:1px solid var(--border);
+  border-radius:4px; font-size:10px; color:var(--text3);
+  background:none; cursor:pointer; font-family:var(--font);
+  transition:all .15s;
+}
+.unblock-btn:hover { border-color:var(--green); color:var(--green); background:var(--green-pale); }
+
+/* ── INJECT BUTTONS ── */
+.inject-grid { display:flex; flex-wrap:wrap; gap:7px; padding:13px 15px; }
+.atk-btn {
+  padding:7px 14px; border-radius:var(--radius-sm);
+  font-size:11px; font-weight:700; cursor:pointer;
+  border:1.5px solid; font-family:var(--font);
+  transition:all .15s; letter-spacing:.2px;
+}
+.atk-btn:hover { transform:translateY(-1px); box-shadow:var(--shadow-md); }
+.ab-ddos   { color:var(--red);    background:var(--red-pale);    border-color:#fca5a5; }
+.ab-brute  { color:var(--purple); background:#f5f3ff;            border-color:#c4b5fd; }
+.ab-bot    { color:#6d28d9;       background:#ede9fe;            border-color:#c4b5fd; }
+.ab-scan   { color:var(--blue);   background:var(--blue-pale);   border-color:#93c5fd; }
+.ab-dos    { color:var(--orange); background:var(--orange-pale); border-color:#fdba74; }
+.ab-web    { color:var(--yellow); background:#fef9c3;            border-color:#fde047; }
+.ab-ftp    { color:var(--green);  background:var(--green-pale);  border-color:#86efac; }
+.ab-ssh    { color:#be123c;       background:#fff1f2;            border-color:#fda4af; }
+
+.inject-result {
+  margin:0 15px 13px;
+  padding:10px 13px; border-radius:var(--radius-sm);
+  background:var(--surface2); border:1px solid var(--border);
+  font-size:11px; color:var(--text3); font-family:var(--mono);
+  min-height:36px;
+}
+.inject-result.active { background:var(--red-pale); border-color:#fca5a5; color:var(--red); }
+
+/* ── AI CHAT ── */
+.chat-layout {
+  display:grid; grid-template-columns:1fr 260px;
+  gap:14px; height:calc(100vh - 180px);
+}
+.chat-card {
+  display:flex; flex-direction:column;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+}
+.chat-header {
+  padding:14px 18px; border-bottom:1px solid var(--border);
+  background:var(--surface); display:flex; align-items:center; gap:12px;
+}
+.ai-avatar {
+  width:38px; height:38px; border-radius:10px;
+  background:linear-gradient(135deg, var(--blue), var(--purple));
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+  box-shadow:0 4px 12px rgba(37,99,235,.25); flex-shrink:0;
+}
+.ai-name { font-weight:800; font-size:14px; }
+.ai-role { font-size:11px; color:var(--blue); font-family:var(--mono); }
+.chat-msgs {
+  flex:1; overflow-y:auto; padding:16px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.msg { display:flex; gap:10px; animation:slideIn .25s ease; }
+.msg.user { flex-direction:row-reverse; }
+.msg-av {
+  width:30px; height:30px; border-radius:8px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+}
+.msg.ai .msg-av { background:linear-gradient(135deg,var(--blue),var(--purple)); }
+.msg.user .msg-av { background:var(--bg2); }
+.msg-bubble {
+  max-width:78%; padding:10px 14px; border-radius:10px;
+  font-size:13px; line-height:1.65;
+}
+.msg.ai .msg-bubble {
+  background:var(--surface2); border:1px solid var(--border);
+  border-bottom-left-radius:3px; color:var(--text);
+}
+.msg.user .msg-bubble {
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:#fff; border-bottom-right-radius:3px;
+}
+.msg-bubble strong { font-weight:700; }
+.msg-bubble code {
+  font-family:var(--mono); font-size:11px;
+  background:rgba(0,0,0,.07); padding:1px 5px;
+  border-radius:3px;
+}
+.msg.user .msg-bubble code { background:rgba(255,255,255,.15); }
+
+.typing-dots { display:flex; gap:4px; padding:10px 14px; }
+.typing-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--text3);
+  animation:typeBounce .7s ease infinite;
+}
+.typing-dot:nth-child(2){animation-delay:.15s}
+.typing-dot:nth-child(3){animation-delay:.3s}
+@keyframes typeBounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+.chat-input-row {
+  padding:12px 14px; border-top:1px solid var(--border);
+  background:var(--surface); display:flex; gap:8px;
+}
+.chat-input {
+  flex:1; padding:9px 13px; border:1px solid var(--border);
+  border-radius:var(--radius-sm); font-family:var(--font); font-size:13px;
+  color:var(--text); background:var(--surface2); outline:none;
+  transition:border-color .15s;
+}
+.chat-input:focus { border-color:var(--blue); background:var(--surface); }
+.chat-input::placeholder { color:var(--text3); }
+.send-btn {
+  padding:9px 18px; background:var(--blue); color:#fff;
+  border:none; border-radius:var(--radius-sm); font-weight:700;
+  font-size:12px; font-family:var(--font); cursor:pointer;
+  transition:all .15s; box-shadow:0 2px 8px rgba(37,99,235,.25);
+}
+.send-btn:hover { background:var(--blue2); transform:translateY(-1px); }
+.send-btn:disabled { opacity:.5; transform:none; cursor:not-allowed; }
+
+/* Quick prompts sidebar */
+.qp-card { display:flex; flex-direction:column; gap:0; }
+.qp-head { padding:13px 16px; border-bottom:1px solid var(--border); }
+.qp-item {
+  padding:11px 16px; border-bottom:1px solid var(--border);
+  font-size:12px; color:var(--text2); cursor:pointer;
+  transition:all .15s; display:flex; align-items:flex-start; gap:8px;
+  line-height:1.4;
+}
+.qp-item:hover { background:var(--blue-pale); color:var(--blue); }
+.qp-item .qi-ico { flex-shrink:0; margin-top:1px; }
+.qp-last { padding:12px 16px; }
+.model-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mstat {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 11px;
+}
+.mstat-k { font-size:9px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:3px; }
+.mstat-v { font-size:13px; font-weight:700; font-family:var(--mono); color:var(--text); }
+.mstat-v.good { color:var(--green); }
+.mstat-v.blue { color:var(--blue); }
+
+/* ── INTEL TAB ── */
+.gauge-svg-wrap { display:flex; flex-direction:column; align-items:center; padding:20px 0 16px; }
+.gauge-label-big { font-size:32px; font-weight:800; font-family:var(--mono); margin-top:-4px; }
+.gauge-sublabel { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin-top:2px; }
+.heat-row { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; padding:6px 14px 10px; }
+.heat-cell { height:20px; border-radius:3px; background:var(--bg2); cursor:pointer; transition:transform .15s; }
+.heat-cell:hover { transform:scaleY(1.3); }
+.heat-hours { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; padding:10px 14px 0; }
+.heat-h { text-align:center; font-size:9px; color:var(--text3); font-family:var(--mono); }
+.dna-item {
+  padding:12px 14px; border:1px solid var(--border);
+  border-radius:var(--radius-sm); margin-bottom:8px;
+  position:relative; overflow:hidden;
+  border-left:3px solid var(--c, var(--red));
+  background:var(--surface2);
+}
+.dna-type { font-size:14px; font-weight:800; font-family:var(--mono); color:var(--c,var(--red)); }
+.dna-id   { font-size:10px; font-family:var(--mono); color:var(--text3); }
+.dna-bars { display:flex; gap:3px; align-items:flex-end; height:28px; margin:8px 0; }
+.dna-bar  { flex:1; border-radius:2px; background:var(--c,var(--red)); opacity:.7; }
+.dna-props { display:flex; gap:16px; flex-wrap:wrap; }
+.dna-pk  { font-size:9px; color:var(--text3); font-family:var(--mono); text-transform:uppercase; letter-spacing:.5px; }
+.dna-pv  { font-size:11px; font-weight:600; font-family:var(--mono); color:var(--text); }
+.threat-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border:1px solid var(--border);
+  border-radius:var(--radius-sm); margin-bottom:6px; background:var(--surface);
+}
+.threat-rank { font-family:var(--mono); font-size:11px; color:var(--text3); width:18px; }
+.threat-ip   { font-family:var(--mono); font-size:11px; font-weight:700; color:var(--red); flex:1; }
+.threat-type { font-size:10px; font-family:var(--mono); }
+.threat-cnt  { font-family:var(--mono); font-size:10px; color:var(--text3); }
+
+/* ── MODAL ── */
+.modal {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(15,23,42,.6); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+}
+.modal.open { display:flex; }
+.modal-box {
+  background:var(--surface); border-radius:14px;
+  box-shadow:var(--shadow-lg), 0 0 0 1px var(--border);
+  width:560px; max-width:95vw; max-height:88vh;
+  overflow-y:auto; padding:28px; position:relative;
+}
+.modal-close {
+  position:absolute; top:16px; right:16px;
+  background:var(--bg2); border:1px solid var(--border);
+  width:28px; height:28px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:14px; color:var(--text2);
+  transition:all .15s;
+}
+.modal-close:hover { background:var(--red-pale); border-color:#fca5a5; color:var(--red); }
+.modal-title {
+  font-size:20px; font-weight:800; margin-bottom:20px;
+  display:flex; align-items:center; gap:10px;
+}
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+.mf {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 13px;
+}
+.mf-k { font-size:9px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:3px; }
+.mf-v { font-size:13px; font-weight:700; font-family:var(--mono); color:var(--text); }
+.modal-rules-wrap { margin-bottom:14px; }
+.modal-rule {
+  display:flex; gap:8px; padding:8px 12px;
+  background:var(--orange-pale); border:1px solid #fed7aa;
+  border-radius:var(--radius-sm); margin-bottom:6px;
+  font-size:12px; color:var(--text); font-family:var(--mono);
+}
+.modal-rule::before { content:'▸'; color:var(--orange); flex-shrink:0; }
+.ipt-box {
+  background:var(--slate); border-radius:var(--radius-sm);
+  padding:12px 14px; font-family:var(--mono); font-size:11px;
+  color:#7dd3fc; overflow-x:auto; white-space:pre;
+}
+
+/* ── MODEL COMPARISON TABLE ── */
+.cmp-tbl { width:100%; border-collapse:collapse; font-size:11px; }
+.cmp-tbl th {
+  padding:9px 12px; text-align:left;
+  font-weight:700; color:var(--text3); background:var(--surface2);
+  border-bottom:1px solid var(--border); font-size:10px;
+  text-transform:uppercase; letter-spacing:.8px;
+}
+.cmp-tbl td { padding:9px 12px; border-bottom:1px solid rgba(0,0,0,.04); font-family:var(--mono); }
+.cmp-tbl tr.winner { background:rgba(22,163,74,.05); }
+.cmp-tbl tr.winner td:first-child { border-left:3px solid var(--green); }
+.cmp-tbl tr:hover td { background:var(--surface2); }
+.bar-cell { display:flex; align-items:center; gap:8px; }
+.bar-bg { flex:1; height:4px; background:var(--bg2); border-radius:2px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:2px; background:var(--blue); }
+.winner .bar-fill { background:var(--green); }
+
+/* ── CHART CONTAINERS ── */
+.chart-box { position:relative; }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-text">AEGIS</div>
+    <div class="sb-logo-sub">AI SELF-HEALING FIREWALL</div>
+  </div>
+
+  <div class="sb-model-chip">
+    <div class="mkey">ACTIVE MODEL</div>
+    <div class="mval" id="sb-model-name">Gradient Boosting</div>
+    <div class="macc" id="sb-model-acc">98.63%</div>
+  </div>
+
+  <div class="sb-nav">
+    <div class="nav-label">Dashboard</div>
+    <div class="nav-item active" id="nav-overview" onclick="showPanel('overview')">
+      <span class="icon">📊</span> Overview
+    </div>
+    <div class="nav-item" id="nav-traffic" onclick="showPanel('traffic')">
+      <span class="icon">📡</span> Live Traffic
+      <span class="nav-badge" id="atk-badge">0</span>
+    </div>
+
+    <div class="nav-label">Analysis</div>
+    <div class="nav-item" id="nav-intel" onclick="showPanel('intel')">
+      <span class="icon">🧬</span> Threat Intel
+    </div>
+    <div class="nav-item" id="nav-models" onclick="showPanel('models')">
+      <span class="icon">📈</span> Model Results
+    </div>
+
+    <div class="nav-label">Tools</div>
+    <div class="nav-item" id="nav-ai" onclick="showPanel('ai')">
+      <span class="icon">🤖</span> AI Analyst
+    </div>
+    <div class="nav-item" id="nav-sim" onclick="showPanel('sim')">
+      <span class="icon">⚡</span> Attack Sim
+    </div>
+  </div>
+
+  <div class="sb-bottom">
+    <div class="sb-live">
+      <div class="live-dot" id="conn-dot"></div>
+      <span id="conn-label">Connecting...</span>
+    </div>
+    <div class="sb-live" style="margin-top:5px">
+      <div class="live-dot blue"></div>
+      <span id="time-label">--:--:--</span>
+      &nbsp;·&nbsp; <span id="pps-label">0 pkt/s</span>
+    </div>
+    <button class="sb-reset" onclick="resetSystem()">↺ Reset All</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Overview</div>
+      <div class="page-sub" id="page-sub">Real-time firewall intelligence dashboard</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-chip">
+        <div class="status-dot" id="model-dot" style="background:var(--text3)"></div>
+        <span id="model-label">Loading model...</span>
+      </div>
+      <div class="tb-chip">
+        <div class="status-dot green"></div>
+        <span style="color:var(--green);font-weight:700">LIVE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: OVERVIEW ════════ -->
+  <div class="panel active" id="panel-overview">
+
+    <!-- Stat Cards -->
+    <div class="stat-grid mb16">
+      <div class="stat-card" style="--c:var(--blue)">
+        <div class="s-ico">📦</div>
+        <div class="s-lbl">Total Packets</div>
+        <div class="s-val colored" id="s-total">0</div>
+        <div class="s-sub">processed</div>
+      </div>
+      <div class="stat-card" style="--c:var(--green)">
+        <div class="s-ico">✅</div>
+        <div class="s-lbl">Benign</div>
+        <div class="s-val colored" id="s-benign">0</div>
+        <div class="s-sub">safe traffic</div>
+      </div>
+      <div class="stat-card" style="--c:var(--red)">
+        <div class="s-ico">🚨</div>
+        <div class="s-lbl">Attacks</div>
+        <div class="s-val colored" id="s-attacks">0</div>
+        <div class="s-sub">detected</div>
+      </div>
+      <div class="stat-card" style="--c:var(--red)">
+        <div class="s-ico">🚫</div>
+        <div class="s-lbl">Blocked</div>
+        <div class="s-val colored" id="s-blocked">0</div>
+        <div class="s-sub">packets</div>
+      </div>
+      <div class="stat-card" style="--c:var(--purple)">
+        <div class="s-ico">🛡️</div>
+        <div class="s-lbl">Layers</div>
+        <div class="s-val colored" id="s-layers">3</div>
+        <div class="s-sub">active</div>
+      </div>
+      <div class="stat-card" style="--c:#ca8a04">
+        <div class="s-ico">🔒</div>
+        <div class="s-lbl">Blocked IPs</div>
+        <div class="s-val colored" id="s-ips">0</div>
+        <div class="s-sub">blacklisted</div>
+      </div>
+    </div>
+
+    <!-- Layer Tree + Charts -->
+    <div class="grid-1-2 mb12">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-title-icon">⚡</div>Self-Healing Layers</div>
+          <span class="badge badge-blue" id="layer-badge">3 Active</span>
+        </div>
+        <div class="layer-wrap" id="layer-tree"></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><div class="card-title-icon">📊</div>Attack Types</div></div>
+          <div style="padding:14px" class="chart-box" style="height:200px"><canvas id="chart-atk" height="200"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><div class="card-title-icon">📈</div>Timeline</div></div>
+          <div style="padding:14px" class="chart-box" style="height:200px"><canvas id="chart-time" height="200"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feed + Blocked IPs -->
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-title-icon">🔥</div>Threat Feed</div>
+          <span class="badge badge-red" style="animation:pulse 1s infinite">● LIVE</span>
+        </div>
+        <div class="feed-scroll" id="feed-overview"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-title-icon">🚫</div>Blocked IPs</div>
+          <span class="badge badge-red" id="ip-badge-ov">0</span>
+        </div>
+        <div class="ip-wrap" id="ip-list-ov"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: TRAFFIC ════════ -->
+  <div class="panel" id="panel-traffic">
+    <div class="card mb12">
+      <div class="card-head">
+        <div class="card-title"><div class="card-title-icon">📡</div>Live Packet Stream</div>
+        <span class="badge badge-red" style="animation:pulse 1s infinite">● LIVE</span>
+      </div>
+      <div class="tbl-scroll">
+        <table class="tbl">
+          <thead>
+            <tr><th>Time</th><th>Source IP</th><th>Port</th><th>Proto</th><th>Type</th><th>Confidence</th><th>Action</th><th>Layer</th></tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="card-title-icon">🔥</div>Alert Feed</div></div>
+      <div class="feed-scroll" id="feed-traffic"></div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: THREAT INTEL ════════ -->
+  <div class="panel" id="panel-intel">
+    <div class="grid2 mb12">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-title-icon">⚠️</div>Threat Level</div></div>
+        <div class="gauge-svg-wrap">
+          <svg width="160" height="100" viewBox="0 0 160 100">
+            <path d="M 20 90 A 60 60 0 0 1 140 90" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M 20 90 A 60 60 0 0 1 140 90" fill="none" stroke="#22c55e" stroke-width="10" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+          </svg>
+          <div class="gauge-label-big" id="gauge-val" style="color:var(--green)">0%</div>
+          <div class="gauge-sublabel" id="gauge-lbl" style="color:var(--green)">NOMINAL</div>
+        </div>
+        <div style="padding:0 14px 14px">
+          <div class="heat-hours" id="heat-hours"></div>
+          <div class="heat-row" id="heat-grid"></div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--mono);text-align:center;margin-top:4px">24-Hour Attack Heatmap</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-title-icon">🎯</div>Top Threat Sources</div></div>
+        <div style="padding:10px;max-height:360px;overflow-y:auto" id="threat-list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="card-title-icon">🧬</div>Attack DNA Fingerprints</div></div>
+      <div style="padding:10px;max-height:360px;overflow-y:auto" id="dna-list"></div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: MODEL RESULTS ════════ -->
+  <div class="panel" id="panel-models">
+    <div class="card mb12">
+      <div class="card-head">
+        <div class="card-title"><div class="card-title-icon">🏆</div>Model Comparison — CIC-IDS 2018</div>
+        <span class="badge badge-green">Your Experiment Results</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="cmp-tbl" id="cmp-table"></table>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-title-icon">📊</div>F1 Score Comparison</div></div>
+        <div style="padding:14px;height:260px"><canvas id="chart-models"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-title-icon">⚡</div>Why Gradient Boosting Won</div></div>
+        <div style="padding:18px;font-size:13px;line-height:1.8;color:var(--text2)">
+          <div style="background:var(--green-pale);border:1px solid #86efac;border-radius:8px;padding:12px 14px;margin-bottom:14px">
+            <div style="font-weight:800;color:var(--green);font-size:14px">🏆 Gradient Boosting — 98.63%</div>
+            <div style="font-size:11px;color:var(--green);margin-top:2px">Best F1: 0.9863 | ROC AUC: 0.9987 | Train: 11.2s</div>
+          </div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.9">
+            <b>Why it won:</b> Gradient Boosting builds trees <i>sequentially</i>, each correcting the previous model's errors. This is ideal for network intrusion data because attack patterns often have subtle, non-linear feature combinations that single trees miss.<br><br>
+            <b>vs Random Forest (98.47%):</b> RF builds trees in parallel — faster, but less precise on borderline cases.<br><br>
+            <b>vs XGBoost (98.51%):</b> XGBoost is usually faster (0.25s vs 11s) but your GB achieved higher F1 on this specific dataset split.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: AI ANALYST ════════ -->
+  <div class="panel" id="panel-ai">
+    <div class="chat-layout">
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">AEGIS AI Analyst</div>
+            <div class="ai-role">Powered by Claude · Live system access</div>
+          </div>
+          <div style="margin-left:auto">
+            <span class="badge badge-green" id="ai-status">● Online</span>
+          </div>
+        </div>
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="msg ai">
+            <div class="msg-av">🤖</div>
+            <div class="msg-bubble">
+              Hello! I'm your <strong>AEGIS AI Analyst</strong>, powered by Claude with live access to your firewall's real-time state.<br><br>
+              I can see your model accuracy, active attack layers, blocked IPs, and threat distribution. Ask me anything — I'll answer based on actual live data.
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-input" placeholder="Ask about threats, model, attacks..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="send-btn" id="send-btn" onclick="sendChat()">Send ▶</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;overflow-y:auto">
+        <div class="card qp-card">
+          <div class="card-head qp-head"><div class="card-title"><div class="card-title-icon">💡</div>Quick Questions</div></div>
+          <div class="qp-item" onclick="ask('What is my current threat level and biggest risk?')"><span class="qi-ico">🎯</span> Current threat level?</div>
+          <div class="qp-item" onclick="ask('Which attack is most dangerous right now?')"><span class="qi-ico">⚠️</span> Most dangerous attack?</div>
+          <div class="qp-item" onclick="ask('Summarize all attacks detected so far')"><span class="qi-ico">📋</span> Summarize attacks</div>
+          <div class="qp-item" onclick="ask('Why did Gradient Boosting win over other models?')"><span class="qi-ico">🏆</span> Why GB won?</div>
+          <div class="qp-item" onclick="ask('How does the self-healing firewall work?')"><span class="qi-ico">🔧</span> How self-healing works?</div>
+          <div class="qp-item" onclick="ask('What is CIC-IDS 2018 dataset?')"><span class="qi-ico">📊</span> What is CIC-IDS 2018?</div>
+          <div class="qp-item" onclick="ask('What new adaptive layers were created and why?')"><span class="qi-ico">🛡️</span> New layers created?</div>
+          <div class="qp-item" onclick="ask('Should I be worried about the current network activity?')"><span class="qi-ico">🤔</span> Should I be worried?</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title"><div class="card-title-icon">🧠</div>Model Status</div></div>
+          <div class="qp-last">
+            <div class="model-stat-grid">
+              <div class="mstat"><div class="mstat-k">Algorithm</div><div class="mstat-v blue">Grad. Boost</div></div>
+              <div class="mstat"><div class="mstat-k">Accuracy</div><div class="mstat-v good" id="ai-acc">98.63%</div></div>
+              <div class="mstat"><div class="mstat-k">Dataset</div><div class="mstat-v">CIC-IDS 2018</div></div>
+              <div class="mstat"><div class="mstat-k">Mode</div><div class="mstat-v good" id="ai-mode">--</div></div>
+              <div class="mstat"><div class="mstat-k">F1 Score</div><div class="mstat-v good">0.9863</div></div>
+              <div class="mstat"><div class="mstat-k">ROC AUC</div><div class="mstat-v good">0.9987</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ PANEL: ATTACK SIM ════════ -->
+  <div class="panel" id="panel-sim">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-title-icon">⚡</div>Attack Simulation Console</div>
+          <span class="badge badge-orange">DEMO</span>
+        </div>
+        <div class="inject-grid">
+          <button class="atk-btn ab-ddos"  onclick="inject('DDoS')">💥 DDoS</button>
+          <button class="atk-btn ab-brute" onclick="inject('Brute Force')">🔓 Brute Force</button>
+          <button class="atk-btn ab-bot"   onclick="inject('Bot')">🤖 Botnet</button>
+          <button class="atk-btn ab-scan"  onclick="inject('Port Scan')">🔍 Port Scan</button>
+          <button class="atk-btn ab-dos"   onclick="inject('DoS')">💀 DoS</button>
+          <button class="atk-btn ab-web"   onclick="inject('Web Attack')">🌐 Web Attack</button>
+          <button class="atk-btn ab-ftp"   onclick="inject('FTP-Patator')">📁 FTP Brute</button>
+          <button class="atk-btn ab-ssh"   onclick="inject('SSH-Patator')">🔐 SSH Brute</button>
+        </div>
+        <div class="inject-result" id="inject-out">Click a button to simulate an attack and watch the self-healing in real time.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-title-icon">📋</div>Last Attack Detail</div></div>
+        <div style="padding:14px" id="last-attack-detail">
+          <div style="color:var(--text3);font-family:var(--mono);font-size:12px;text-align:center;padding:30px 0">
+            No attack injected yet.<br>Use buttons on the left.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="card-head"><div class="card-title"><div class="card-title-icon">🛡️</div>Current Layer Architecture</div></div>
+      <div style="padding:10px;max-height:280px;overflow-y:auto" id="sim-layers"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══ MODAL ══ -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">🚨 Attack Detected</div>
+    <div class="modal-grid" id="modal-grid"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">▸ Adaptive Rules Deployed</div>
+    <div class="modal-rules-wrap" id="modal-rules"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">▸ iptables Command</div>
+    <div class="ipt-box" id="modal-ipt"></div>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  AEGIS Dashboard — Complete Frontend
+// ══════════════════════════════════════════════════════════════
+
+const API = 'http://localhost:5000/api';
+let connected = false;
+let chartAtk = null, chartTime = null, chartModels = null;
+const tl = { labels:[], total:[], blocked:[] };
+let atkBadgeCount = 0;
+let dnaStore = [];
+
+// ── Demo state (used when backend not running) ─────────────
+const COLORS = {
+  Benign:'#16a34a', Attack:'#ef4444', DDoS:'#ef4444', DoS:'#f97316',
+  'Brute Force':'#a855f7', Bot:'#8b5cf6', 'Web Attack':'#ca8a04',
+  'Port Scan':'#2563eb', Infiltration:'#ec4899',
+  'FTP-Patator':'#10b981', 'SSH-Patator':'#f43f5e',
+};
+const RULES = {
+  DDoS:         ['Block SYN flood: limit 25/s burst 100','Rate-limit UDP 50 pkt/s','Drop excessive ICMP','Throttle new connections/IP'],
+  DoS:          ['Limit connections per IP to 20','Block RST flood from source','Throttle via hashlimit 10/sec'],
+  'Brute Force':['Block after 5 failures in 60s','Rate-limit auth ports','Whitelist admin IPs'],
+  Bot:          ['Block C2 ports 6667/6668/1080','DPI on outbound traffic','Restrict DNS frequency'],
+  'Web Attack': ['Block SQL injection patterns','Rate-limit POST: 5/min','Filter XSS headers'],
+  'Port Scan':  ['Block rapid multi-port scans','Limit new TCP: 10/min/IP','Auto-blacklist after 10 ports'],
+  'FTP-Patator':['Rate-limit FTP port 21','Block after 3 failures in 30s'],
+  'SSH-Patator':['Rate-limit SSH: 4 attempts/120s','Auto-ban 1h after 3 failures'],
+  Attack:       ['Block all traffic from source','Rate-limit subsequent connections','Log all future packets'],
+};
+
+let D = {
+  stats:{total:0,benign:0,attacks:0,blocked:0,layers:3},
+  layers:{
+    'Layer-1': mkL('Layer-1',null,['Allow established connections','Block port 0','Rate-limit ICMP'],'Initial Setup'),
+    'Layer-2': mkL('Layer-2',null,['SYN flood protection','Block UDP amplification','Throttle new connections'],'Initial Setup'),
+    'Layer-3': mkL('Layer-3',null,['HTTP deep-packet inspection','DNS rate limiting','Geo-blocking'],'Initial Setup'),
+  },
+  blocked:{}, traffic:[], feed:[], hourly:{}, threats:{},
+  chart_dist:{labels:[],values:[],colors:[]},
+};
+let demoSeq=3;
+
+function mkL(id,parent,rules,reason){
+  return {layer_id:id,parent_id:parent,rules,created_for:reason,
+          created_at:new Date().toISOString(),breach_count:0,blocked_count:0,active:true};
+}
+function rip(){return `${rn(1,254)}.${rn(0,254)}.${rn(0,254)}.${rn(1,254)}`;}
+function rn(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function rAtk(){return ['DDoS','DoS','Brute Force','Bot','Web Attack','Port Scan','FTP-Patator','SSH-Patator'][rn(0,7)];}
+
+// ── Clock ───────────────────────────────────────────────────
+setInterval(()=>{document.getElementById('time-label').textContent=new Date().toLocaleTimeString();},1000);
+
+// ── Navigation ──────────────────────────────────────────────
+const PAGE_META = {
+  overview: ['Overview','Real-time firewall intelligence dashboard'],
+  traffic:  ['Live Traffic','Packet-level monitoring'],
+  intel:    ['Threat Intelligence','DNA fingerprints & heatmap analysis'],
+  models:   ['Model Results','Your CIC-IDS 2018 experiment results'],
+  ai:       ['AI Analyst','Claude-powered cybersecurity assistant'],
+  sim:      ['Attack Simulation','Inject test attacks and observe self-healing'],
+};
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_META[name][0];
+  document.getElementById('page-sub').textContent   = PAGE_META[name][1];
+  if(name==='intel') updateIntel();
+  if(name==='models') renderModels();
+  if(name==='sim') renderSimLayers();
+}
+
+// ── Charts ──────────────────────────────────────────────────
+function initCharts() {
+  const tt = {
+    plugins:{
+      legend:{labels:{color:'#64748b',font:{family:'IBM Plex Mono',size:10},boxWidth:10,padding:12}},
+      tooltip:{backgroundColor:'#fff',borderColor:'#e2e8f0',borderWidth:1,
+               titleColor:'#0f172a',bodyColor:'#64748b',padding:10,
+               titleFont:{family:'IBM Plex Mono',weight:'600'},bodyFont:{family:'IBM Plex Mono'},
+               boxPadding:4}
+    }
+  };
+
+  chartAtk = new Chart(document.getElementById('chart-atk').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['No data'],datasets:[{data:[1],backgroundColor:['#e2e8f0'],borderColor:['#cbd5e1'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',...tt}
+  });
+
+  chartTime = new Chart(document.getElementById('chart-time').getContext('2d'),{
+    type:'line',
+    data:{labels:[],datasets:[
+      {label:'Total',data:[],borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.06)',borderWidth:1.5,tension:.4,pointRadius:2},
+      {label:'Blocked',data:[],borderColor:'#dc2626',backgroundColor:'rgba(220,38,38,.05)',borderWidth:1.5,tension:.4,pointRadius:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{x:{ticks:{color:'#94a3b8',font:{family:'IBM Plex Mono',size:9}},grid:{color:'rgba(0,0,0,.04)'}},
+              y:{ticks:{color:'#94a3b8',font:{family:'IBM Plex Mono',size:9}},grid:{color:'rgba(0,0,0,.04)'}}},
+      ...tt}
+  });
+}
+
+// ── Model Comparison Table + Chart ──────────────────────────
+const MODEL_DATA = [
+  {name:'Gradient Boosting',acc:98.63,f1:0.9863,roc:0.9987,time:11.2,winner:true},
+  {name:'XGBoost',          acc:98.51,f1:0.9851,roc:0.9990,time:0.25,winner:false},
+  {name:'Random Forest',    acc:98.47,f1:0.9847,roc:0.9989,time:0.40,winner:false},
+  {name:'LightGBM',         acc:98.42,f1:0.9842,roc:0.9988,time:0.25,winner:false},
+  {name:'Neural Network',   acc:97.31,f1:0.9731,roc:0.9975,time:5.59,winner:false},
+  {name:'SVM',              acc:96.14,f1:0.9614,roc:0.9878,time:5.31,winner:false},
+  {name:'Logistic Regression',acc:95.52,f1:0.9552,roc:0.9751,time:0.31,winner:false},
+  {name:'Ensemble (Vote)',  acc:98.51,f1:0.9851,roc:null,  time:null,winner:false},
+];
+
+function renderModels() {
+  // Table
+  const tbl = document.getElementById('cmp-table');
+  tbl.innerHTML = `<thead><tr>
+    <th>Model</th><th>Accuracy</th><th>F1 Score</th><th>ROC AUC</th><th>Train Time</th><th>F1 Bar</th>
+  </tr></thead><tbody>
+  ${MODEL_DATA.map(m=>`<tr class="${m.winner?'winner':''}">
+    <td style="font-weight:${m.winner?800:500}">${m.winner?'🏆 ':''}${m.name}</td>
+    <td style="color:${m.winner?'var(--green)':'var(--text)'};font-weight:${m.winner?700:400}">${m.acc}%</td>
+    <td style="color:${m.winner?'var(--green)':'var(--text)'};font-weight:${m.winner?700:400}">${m.f1}</td>
+    <td>${m.roc||'—'}</td>
+    <td>${m.time?m.time+'s':'—'}</td>
+    <td><div class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${(m.f1*100).toFixed(1)}%"></div></div><span style="font-size:10px;color:var(--text3)">${(m.f1*100).toFixed(1)}%</span></div></td>
+  </tr>`).join('')}
+  </tbody>`;
+
+  // Chart
+  if(!chartModels) {
+    chartModels = new Chart(document.getElementById('chart-models').getContext('2d'),{
+      type:'bar',
+      data:{
+        labels: MODEL_DATA.map(m=>m.name.replace(' (Vote)','').replace(' Boosting','').replace(' Forest','').replace(' Regression','')),
+        datasets:[{
+          label:'F1 Score',
+          data: MODEL_DATA.map(m=>m.f1),
+          backgroundColor: MODEL_DATA.map(m=>m.winner?'rgba(22,163,74,.85)':'rgba(37,99,235,.6)'),
+          borderColor: MODEL_DATA.map(m=>m.winner?'#16a34a':'#2563eb'),
+          borderWidth:1.5, borderRadius:4,
+        }]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        scales:{
+          x:{ticks:{color:'#94a3b8',font:{family:'IBM Plex Mono',size:9}},grid:{display:false}},
+          y:{min:0.92,ticks:{color:'#94a3b8',font:{family:'IBM Plex Mono',size:9}},grid:{color:'rgba(0,0,0,.04)'}}
+        },
+        plugins:{legend:{display:false},
+          tooltip:{backgroundColor:'#fff',borderColor:'#e2e8f0',borderWidth:1,
+            titleColor:'#0f172a',bodyColor:'#64748b',bodyFont:{family:'IBM Plex Mono'},padding:10}}
+      }
+    });
+  }
+}
+
+// ── Render layer tree ───────────────────────────────────────
+function renderLayers(layers, elId='layer-tree') {
+  const el = document.getElementById(elId);
+  const roots = Object.values(layers).filter(l=>!l.parent_id).sort((a,b)=>a.layer_id.localeCompare(b.layer_id));
+  const children = {};
+  Object.values(layers).filter(l=>l.parent_id).forEach(l=>{
+    (children[l.parent_id]||(children[l.parent_id]=[])).push(l);
+  });
+  el.innerHTML='';
+  roots.forEach(r=>{
+    el.appendChild(mkLayerEl(r,false));
+    (children[r.layer_id]||[]).forEach(s=>{
+      const w=document.createElement('div'); w.className='sublayer-wrap';
+      w.appendChild(mkLayerEl(s,true)); el.appendChild(w);
+    });
+  });
+  const n=Object.keys(layers).length;
+  const lb=document.getElementById('layer-badge');
+  if(lb) lb.textContent=n+' Active';
+  document.getElementById('s-layers').textContent=n;
+}
+
+function mkLayerEl(layer,adaptive){
+  const div=document.createElement('div');
+  div.className=`l-item${adaptive?' adaptive':''}`;
+  div.innerHTML=`
+    <div class="l-head">
+      <span style="font-size:14px">${adaptive?'⚡':'🛡️'}</span>
+      <span class="l-name">${layer.layer_id}</span>
+      <span class="badge ${adaptive?'badge-orange':'badge-blue'}">${adaptive?'ADAPTIVE':'BASE'}</span>
+      <div class="l-meta"><span>🔓 ${layer.breach_count}</span><span>${(layer.rules||[]).length}R</span></div>
+    </div>
+    <div class="l-rules">
+      ${(layer.rules||[]).map(r=>`<div class="l-rule">${r}</div>`).join('')}
+      ${layer.created_for&&adaptive?`<div style="font-size:10px;color:var(--text3);margin-top:6px;font-family:var(--mono)">Reason: ${layer.created_for}</div>`:''}
+    </div>`;
+  div.querySelector('.l-head').onclick=()=>div.classList.toggle('open');
+  return div;
+}
+
+// ── Render traffic table ────────────────────────────────────
+function renderTraffic(traffic){
+  document.getElementById('tbl-body').innerHTML = traffic.slice(0,50).map((t,i)=>{
+    const isAtk=t.attack_type!=='Benign';
+    const col=COLORS[t.attack_type]||'#64748b';
+    const time=t.timestamp?new Date(t.timestamp).toLocaleTimeString():'--';
+    return `<tr class="${isAtk?'atk':''} ${i===0?'new-row':''}">
+      <td style="color:var(--text3)">${time}</td>
+      <td style="font-weight:${isAtk?700:400};color:${isAtk?'var(--red)':'var(--text)'}">${t.src_ip}</td>
+      <td>${t.dst_port}</td>
+      <td><span class="pill pill-blue">${t.protocol}</span></td>
+      <td><span style="color:${col};font-weight:700">${t.attack_type}</span></td>
+      <td style="color:${t.confidence>90?'var(--orange)':'var(--text3)'};font-weight:${t.confidence>90?600:400}">${t.confidence}%</td>
+      <td>${t.action==='BLOCKED'?'<span class="pill pill-red">BLOCKED</span>':'<span class="pill pill-green">ALLOW</span>'}</td>
+      <td style="color:var(--text3)">${t.layer_processed||'--'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Render feed ─────────────────────────────────────────────
+function renderFeed(feed, elId){
+  document.getElementById(elId).innerHTML = feed.slice(0,20).map(f=>
+    `<div class="feed-item${f.safe?' safe':''}">
+      <div class="feed-time">${f.time}</div>
+      <div class="feed-msg">${f.msg}</div>
+    </div>`
+  ).join('');
+}
+
+// ── Render IPs ──────────────────────────────────────────────
+function renderIPs(blocked){
+  const n=Object.keys(blocked).length;
+  document.getElementById('s-ips').textContent=n;
+  const badge=document.getElementById('ip-badge-ov');
+  if(badge) badge.textContent=n;
+  const el=document.getElementById('ip-list-ov');
+  if(!n){el.innerHTML='<div style="color:var(--text3);text-align:center;padding:16px;font-family:var(--mono);font-size:11px">No blocked IPs</div>';return;}
+  el.innerHTML=Object.entries(blocked).slice(0,20).map(([ip,d])=>
+    `<div class="ip-item">
+      <span class="ip-addr">${ip}</span>
+      <span class="ip-type">${d.attack_type}</span>
+      <span class="ip-conf">${(d.confidence||0).toFixed(0)}%</span>
+      <button class="unblock-btn" onclick="unblock('${ip}')">✕</button>
+    </div>`
+  ).join('');
+}
+
+// ── Update stats ────────────────────────────────────────────
+function updateStats(s){
+  document.getElementById('s-total').textContent  =(s.total||0).toLocaleString();
+  document.getElementById('s-benign').textContent =(s.benign||0).toLocaleString();
+  document.getElementById('s-attacks').textContent=(s.attacks||0).toLocaleString();
+  document.getElementById('s-blocked').textContent=(s.blocked||0).toLocaleString();
+}
+
+// ── Update charts ───────────────────────────────────────────
+function updateAtkChart(dist){
+  const labels=Object.keys(dist), vals=Object.values(dist);
+  if(!labels.length) return;
+  chartAtk.data.labels=labels;
+  chartAtk.data.datasets[0].data=vals;
+  chartAtk.data.datasets[0].backgroundColor=labels.map(l=>(COLORS[l]||'#64748b')+'44');
+  chartAtk.data.datasets[0].borderColor=labels.map(l=>COLORS[l]||'#64748b');
+  chartAtk.update('none');
+}
+function updateTimeline(s){
+  const t=new Date().toLocaleTimeString('en',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(tl.labels.length>20){tl.labels.shift();tl.total.shift();tl.blocked.shift();}
+  tl.labels.push(t);tl.total.push(s.total||0);tl.blocked.push(s.blocked||0);
+  chartTime.data.labels=[...tl.labels];
+  chartTime.data.datasets[0].data=[...tl.total];
+  chartTime.data.datasets[1].data=[...tl.blocked];
+  chartTime.update('none');
+}
+
+// ── Threat Intel ─────────────────────────────────────────────
+function updateIntel(){
+  const s=D.stats;
+  const pct=Math.min(100,Math.round((s.attacks/Math.max(s.total,1))*100*3));
+  const col=pct<30?'var(--green)':pct<60?'#ca8a04':'var(--red)';
+  const lbl=pct<30?'NOMINAL':pct<60?'ELEVATED':'CRITICAL';
+  // Arc gauge
+  const arc=document.getElementById('gauge-arc');
+  const offset=188.5-(188.5*pct/100);
+  arc.style.strokeDashoffset=offset; arc.style.stroke=col.replace('var(--','#').replace(')','');
+  if(arc.style.stroke.startsWith('#var')) arc.style.stroke=pct<30?'#16a34a':pct<60?'#ca8a04':'#dc2626';
+  document.getElementById('gauge-val').textContent=pct+'%';
+  document.getElementById('gauge-val').style.color=pct<30?'var(--green)':pct<60?'var(--yellow)':'var(--red)';
+  document.getElementById('gauge-lbl').textContent=lbl;
+  document.getElementById('gauge-lbl').style.color=pct<30?'var(--green)':pct<60?'var(--yellow)':'var(--red)';
+
+  // Heatmap
+  const hh=document.getElementById('heat-hours');
+  const hg=document.getElementById('heat-grid');
+  if(!hh.children.length){for(let h=0;h<24;h++){const d=document.createElement('div');d.className='heat-h';d.textContent=h<10?'0'+h:h;hh.appendChild(d);}}
+  hg.innerHTML='';
+  const maxH=Math.max(...Object.values(D.hourly),1);
+  for(let h=0;h<24;h++){
+    const cnt=D.hourly[h]||0;
+    const cell=document.createElement('div');
+    cell.className='heat-cell';
+    cell.title=`${h}:00 — ${cnt} attacks`;
+    if(cnt>0){const i=cnt/maxH;cell.style.background=`rgb(${Math.round(220+35*i)},${Math.round(38*(1-i))},${Math.round(38*(1-i))})`;cell.style.opacity=0.4+0.6*i;}
+    hg.appendChild(cell);
+  }
+
+  // DNA fingerprints
+  const dnaEl=document.getElementById('dna-list');
+  if(!dnaStore.length){
+    dnaEl.innerHTML='<div style="color:var(--text3);font-family:var(--mono);font-size:12px;text-align:center;padding:24px">No attacks detected yet. Inject one from Attack Sim tab.</div>';
+  } else {
+    dnaEl.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">`+
+    dnaStore.slice(-6).reverse().map(d=>{
+      const col=COLORS[d.type]||'#ef4444';
+      return `<div class="dna-item" style="--c:${col}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div class="dna-type">${d.type}</div>
+          <div class="dna-id">ID: ${d.id}</div>
+        </div>
+        <div class="dna-bars">${d.bars.map((h,i)=>`<div class="dna-bar" style="height:${h}px;background:${col};animation-delay:${i*0.05}s"></div>`).join('')}</div>
+        <div class="dna-props">
+          <div><div class="dna-pk">Source IP</div><div class="dna-pv">${d.ip}</div></div>
+          <div><div class="dna-pk">Port</div><div class="dna-pv">${d.port}</div></div>
+          <div><div class="dna-pk">Confidence</div><div class="dna-pv">${d.conf}%</div></div>
+          <div><div class="dna-pk">Time</div><div class="dna-pv">${d.time}</div></div>
+        </div>
+      </div>`;
+    }).join('')+'</div>';
+  }
+
+  // Threat list
+  const tl2=document.getElementById('threat-list');
+  const sorted=Object.entries(D.threats).sort((a,b)=>b[1].count-a[1].count).slice(0,10);
+  tl2.innerHTML=sorted.length
+    ?sorted.map(([ip,d],i)=>`<div class="threat-item">
+        <div class="threat-rank">#${i+1}</div>
+        <div class="threat-ip">${ip}</div>
+        <span class="pill ${pillClass(d.type)}">${d.type}</span>
+        <div class="threat-cnt">${d.count}×</div>
+      </div>`).join('')
+    :'<div style="color:var(--text3);font-family:var(--mono);font-size:12px;text-align:center;padding:24px">No threats yet.</div>';
+}
+
+function pillClass(t){
+  const m={Benign:'pill-green',DDoS:'pill-red',DoS:'pill-orange','Brute Force':'pill-purple',
+    Bot:'pill-purple','Web Attack':'pill-yellow','Port Scan':'pill-blue'};
+  return m[t]||'pill-gray';
+}
+
+// ── Backend fetch ────────────────────────────────────────────
+async function fetchAll(){
+  try {
+    const [st,ly,tr,fe,bl,th] = await Promise.all([
+      fetch(API+'/status',{signal:AbortSignal.timeout(2000)}),
+      fetch(API+'/layers',{signal:AbortSignal.timeout(2000)}),
+      fetch(API+'/traffic',{signal:AbortSignal.timeout(2000)}),
+      fetch(API+'/feed',{signal:AbortSignal.timeout(2000)}),
+      fetch(API+'/blocked',{signal:AbortSignal.timeout(2000)}),
+      fetch(API+'/threats',{signal:AbortSignal.timeout(2000)}),
+    ]);
+    const status=await st.json(), layers=await ly.json(), traffic=await tr.json();
+    const feed=await fe.json(), blocked=await bl.json(), threats=await th.json();
+    connected=true;
+    setConnected(true, status);
+
+    const lmap={}; layers.forEach(l=>lmap[l.layer_id]=l);
+    D.layers=lmap; D.blocked=blocked; D.stats=status.stats||D.stats;
+    D.traffic=traffic; D.hourly=status.hourly||{};
+    threats.forEach(t=>{D.threats[t.ip]={count:t.count,type:t.type};});
+
+    const feed2=feed.map(f=>({time:f.time,msg:f.msg,safe:false}));
+    D.feed=feed2;
+
+    updateStats(status.stats);
+    renderLayers(lmap);
+    renderTraffic(traffic);
+    renderFeed(D.feed,'feed-overview');
+    renderFeed(D.feed,'feed-traffic');
+    renderIPs(blocked);
+    updateAtkChart(status.attack_distribution||{});
+    updateTimeline(status.stats);
+    document.getElementById('pps-label').textContent=(status.packets_per_sec||0)+' pkt/s';
+
+  } catch(e) {
+    setConnected(false,null);
+    runDemo();
+  }
+}
+
+function setConnected(ok, status){
+  const dot=document.getElementById('conn-dot');
+  const lbl=document.getElementById('conn-label');
+  const mdot=document.getElementById('model-dot');
+  const mlbl=document.getElementById('model-label');
+
+  if(ok){
+    dot.className='live-dot'; lbl.textContent='Backend Connected';
+    const acc=status?.model_accuracy;
+    const mode=status?.model_mode||'?';
+    mdot.style.background='#22c55e'; mdot.style.boxShadow='0 0 6px #22c55e';
+    mlbl.textContent=`GB Model · ${acc?acc+'%':mode}`;
+    document.getElementById('ai-acc').textContent=acc?acc+'%':'98.63%';
+    document.getElementById('ai-mode').textContent=(mode==='trained'?'TRAINED':'SIMULATION').toUpperCase();
+  } else {
+    dot.className='live-dot red'; lbl.textContent='Demo Mode';
+    mdot.style.background='#eab308';
+    mlbl.textContent='Simulation mode';
+  }
+}
+
+// ── Demo loop ───────────────────────────────────────────────
+function runDemo(){
+  D.stats.total+=rn(1,4);
+  const isAtk=Math.random()<0.28;
+  if(isAtk){
+    const type=rAtk(), ip=rip(), conf=+(rn(82,99)).toFixed(1), port=[22,80,443,8080,21,3306][rn(0,5)];
+    const bases=Object.keys(D.layers).filter(k=>!k.includes('.'));
+    const breached=bases[rn(0,bases.length-1)];
+    if(D.layers[breached]) D.layers[breached].breach_count++;
+    demoSeq++;
+    const newId=breached+'.'+demoSeq;
+    D.layers[newId]=mkL(newId,breached,RULES[type]||['Block source IP'],`${type} from ${ip} (${conf}%)`);
+    D.stats.attacks++; D.stats.blocked++;
+    D.blocked[ip]={attack_type:type,confidence:conf,blocked_at:new Date().toISOString(),layer:newId};
+    D.traffic.unshift({timestamp:new Date().toISOString(),src_ip:ip,dst_port:port,protocol:'TCP',attack_type:type,confidence:conf,action:'BLOCKED',layer_processed:breached,new_layer:newId});
+    D.feed.unshift({time:new Date().toLocaleTimeString(),msg:`🚨 ${type} from ${ip}:${port} | ${newId} deployed | ${conf}% conf`,safe:false});
+    // Chart dist
+    const ci=D.chart_dist.labels.indexOf(type);
+    if(ci>=0) D.chart_dist.values[ci]++;
+    else{D.chart_dist.labels.push(type);D.chart_dist.values.push(1);D.chart_dist.colors.push(COLORS[type]||'#888');}
+    // Hourly
+    D.hourly[new Date().getHours()]=(D.hourly[new Date().getHours()]||0)+1;
+    // Threats
+    if(!D.threats[ip]) D.threats[ip]={count:0,type};
+    D.threats[ip].count++;
+    // DNA
+    addDNA(type,ip,conf,port,newId);
+    // Badge
+    atkBadgeCount++;
+    document.getElementById('atk-badge').textContent=atkBadgeCount;
+    if(Math.random()<0.25) showModal({src_ip:ip,dst_port:port,protocol:'TCP',attack_type:type,confidence:conf,action:'BLOCKED',layer_processed:breached,new_layer:newId,rules:RULES[type]||['Block source IP'],iptables_cmd:`iptables -A INPUT -s ${ip} -p tcp --dport ${port} -j DROP`});
+  } else {
+    D.stats.benign++;
+    D.traffic.unshift({timestamp:new Date().toISOString(),src_ip:rip(),dst_port:443,protocol:'TCP',attack_type:'Benign',confidence:97.5,action:'ALLOW',layer_processed:'Layer-1'});
+  }
+  if(D.traffic.length>100)D.traffic=D.traffic.slice(0,100);
+  if(D.feed.length>40)D.feed=D.feed.slice(0,40);
+  updateStats(D.stats);
+  renderLayers(D.layers);
+  renderTraffic(D.traffic);
+  renderFeed(D.feed,'feed-overview');
+  renderFeed(D.feed,'feed-traffic');
+  renderIPs(D.blocked);
+  if(D.chart_dist.labels.length) updateAtkChart(Object.fromEntries(D.chart_dist.labels.map((l,i)=>[l,D.chart_dist.values[i]])));
+}
+
+function addDNA(type,ip,conf,port,layer){
+  const bars=Array.from({length:12},()=>rn(4,26));
+  dnaStore.push({id:Math.random().toString(36).substr(2,8).toUpperCase(),type,ip,conf,port,layer,bars,time:new Date().toLocaleTimeString()});
+  if(dnaStore.length>20)dnaStore=dnaStore.slice(-20);
+}
+
+// ── Inject ──────────────────────────────────────────────────
+async function inject(type){
+  const ip=`10.${rn(0,10)}.${rn(0,254)}.${rn(2,254)}`;
+  const out=document.getElementById('inject-out');
+  out.className='inject-result'; out.textContent=`Injecting ${type}...`;
+
+  if(connected){
+    try{
+      const r=await fetch(API+'/inject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attack_type:type,src_ip:ip})});
+      const d=await r.json();
+      out.className='inject-result active';
+      out.textContent=`✓ ${type} from ${ip} → ${d.new_layer_id} deployed | ${(d.confidence||0).toFixed(1)}% conf`;
+      showModal(d);
+      showLastAttack(d);
+      addDNA(type,ip,d.confidence||95,d.dst_port||80,d.new_layer_id);
+      renderSimLayers();
+      atkBadgeCount++;
+      document.getElementById('atk-badge').textContent=atkBadgeCount;
+      return;
+    }catch(e){}
+  }
+  // Demo inject
+  setTimeout(()=>{
+    const conf=+(rn(88,99)).toFixed(1), port=[22,80,443,8080,21][rn(0,4)];
+    const bases=Object.keys(D.layers).filter(k=>!k.includes('.'));
+    const breached=bases[rn(0,bases.length-1)];
+    if(D.layers[breached]) D.layers[breached].breach_count++;
+    demoSeq++;
+    const newId=breached+'.'+demoSeq;
+    const rules=RULES[type]||['Block source IP'];
+    const cmd=`iptables -A INPUT -s ${ip} -p tcp --dport ${port} -j DROP`;
+    D.layers[newId]=mkL(newId,breached,rules,`${type} from ${ip} (${conf}%)`);
+    D.stats.attacks++; D.stats.blocked++;
+    D.blocked[ip]={attack_type:type,confidence:conf,blocked_at:new Date().toISOString(),layer:newId};
+    D.traffic.unshift({timestamp:new Date().toISOString(),src_ip:ip,dst_port:port,protocol:'TCP',attack_type:type,confidence:conf,action:'BLOCKED',layer_processed:breached,new_layer:newId});
+    D.feed.unshift({time:new Date().toLocaleTimeString(),msg:`🚨 [INJECTED] ${type} from ${ip}:${port} | ${newId} deployed | ${conf}%`});
+    D.hourly[new Date().getHours()]=(D.hourly[new Date().getHours()]||0)+1;
+    if(!D.threats[ip]) D.threats[ip]={count:0,type};
+    D.threats[ip].count++;
+    addDNA(type,ip,conf,port,newId);
+    updateStats(D.stats);
+    renderLayers(D.layers);
+    renderFeed(D.feed,'feed-overview');
+    renderFeed(D.feed,'feed-traffic');
+    renderIPs(D.blocked);
+    renderSimLayers();
+    atkBadgeCount++;
+    document.getElementById('atk-badge').textContent=atkBadgeCount;
+    out.className='inject-result active';
+    out.textContent=`✓ ${type} from ${ip} → Layer ${newId} created with ${rules.length} adaptive rules`;
+    const rec={src_ip:ip,dst_port:port,protocol:'TCP',attack_type:type,confidence:conf,action:'BLOCKED',layer_processed:breached,new_layer:newId,rules,iptables_cmd:cmd};
+    showModal(rec);
+    showLastAttack(rec);
+  },350);
+}
+
+function renderSimLayers(){
+  const el=document.getElementById('sim-layers');
+  if(el) renderLayers(D.layers,'sim-layers');
+}
+
+function showLastAttack(d){
+  const el=document.getElementById('last-attack-detail');
+  const col=COLORS[d.attack_type]||'#ef4444';
+  el.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      ${[['Attack Type',`<span style="color:${col};font-weight:800">${d.attack_type}</span>`],
+         ['Source IP',`<span style="color:var(--red)">${d.src_ip}</span>`],
+         ['Confidence',`<span style="color:var(--orange)">${(d.confidence||0).toFixed(1)}%</span>`],
+         ['New Layer',`<span style="color:var(--orange)">${d.new_layer||d.new_layer_id||'N/A'}</span>`],
+      ].map(([k,v])=>`<div class="mf"><div class="mf-k">${k}</div><div class="mf-v">${v}</div></div>`).join('')}
+    </div>
+    <div style="font-size:10px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Rules Deployed</div>
+    ${(d.rules||[]).map(r=>`<div class="modal-rule">${r}</div>`).join('')}
+    <div style="margin-top:10px"><div class="ipt-box">${d.iptables_cmd||d.iptables||'--'}</div></div>`;
+}
+
+// ── Modal ────────────────────────────────────────────────────
+function showModal(d){
+  const col=COLORS[d.attack_type]||'#ef4444';
+  document.getElementById('modal-title').innerHTML=`<span style="color:${col}">🚨 ${d.attack_type}</span> — New Layer Created`;
+  document.getElementById('modal-grid').innerHTML=[
+    ['Attack Type',`<span style="color:${col};font-weight:800;font-size:14px">${d.attack_type}</span>`],
+    ['Source IP',  `<span style="color:var(--red)">${d.src_ip}</span>`],
+    ['Confidence', `<span style="color:var(--orange)">${(d.confidence||0).toFixed(1)}%</span>`],
+    ['Action',     '<span style="color:var(--red);font-weight:700">BLOCKED</span>'],
+    ['Breached',   d.layer_processed||'Layer-1'],
+    ['New Layer',  `<span style="color:var(--orange)">${d.new_layer||d.new_layer_id||'N/A'}</span>`],
+  ].map(([k,v])=>`<div class="mf"><div class="mf-k">${k}</div><div class="mf-v">${v}</div></div>`).join('');
+  document.getElementById('modal-rules').innerHTML=(d.rules||[]).map(r=>`<div class="modal-rule">${r}</div>`).join('');
+  document.getElementById('modal-ipt').textContent=d.iptables_cmd||d.iptables||'# Rule generated and applied';
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+// ── Unblock ──────────────────────────────────────────────────
+async function unblock(ip){
+  if(connected){try{await fetch(API+'/unblock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip})});}catch(e){}}
+  delete D.blocked[ip]; renderIPs(D.blocked);
+}
+
+// ── Reset ────────────────────────────────────────────────────
+async function resetSystem(){
+  if(connected){try{await fetch(API+'/reset',{method:'POST'});}catch(e){}}
+  D.stats={total:0,benign:0,attacks:0,blocked:0,layers:3};
+  D.layers={'Layer-1':mkL('Layer-1',null,['Allow established connections','Block port 0','Rate-limit ICMP'],'Initial Setup'),'Layer-2':mkL('Layer-2',null,['SYN flood protection','Block UDP amplification','Throttle connections'],'Initial Setup'),'Layer-3':mkL('Layer-3',null,['HTTP DPI','DNS rate limiting','Geo-blocking'],'Initial Setup')};
+  D.blocked={};D.traffic=[];D.feed=[{time:'System',msg:'System reset. Layers reinitialized.',safe:true}];
+  D.hourly={};D.threats={};D.chart_dist={labels:[],values:[],colors:[]};demoSeq=3;dnaStore=[];
+  tl.labels=[];tl.total=[];tl.blocked=[];atkBadgeCount=0;
+  document.getElementById('atk-badge').textContent='0';
+  updateStats(D.stats);renderLayers(D.layers);renderTraffic([]);
+  renderFeed(D.feed,'feed-overview');renderFeed(D.feed,'feed-traffic');renderIPs({});
+  chartAtk.data.labels=['No data'];chartAtk.data.datasets[0].data=[1];
+  chartAtk.data.datasets[0].backgroundColor=['#e2e8f0'];chartAtk.update();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  AI CHAT — Claude API via backend
+// ══════════════════════════════════════════════════════════════
+async function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const msg=inp.value.trim(); if(!msg) return;
+  inp.value='';
+  appendMsg(msg,'user');
+  const btn=document.getElementById('send-btn'); btn.disabled=true;
+
+  // Typing indicator
+  const typing=document.createElement('div');
+  typing.className='msg ai'; typing.id='typing';
+  typing.innerHTML=`<div class="msg-av">🤖</div><div class="msg-bubble"><div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('chat-msgs').appendChild(typing);
+  scrollChat();
+
+  try {
+    const res=await fetch(API+'/chat',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:msg}),
+      signal:AbortSignal.timeout(18000)
+    });
+    const d=await res.json();
+    document.getElementById('typing')?.remove();
+    appendMsg(fmt(d.reply),'ai',d.source==='claude');
+  } catch(e){
+    document.getElementById('typing')?.remove();
+    appendMsg(fmt(localFallback(msg)),'ai',false);
+  }
+  btn.disabled=false; scrollChat();
+}
+
+function fmt(text){
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code>$1</code>');
+}
+
+function localFallback(msg){
+  const m=msg.toLowerCase(), s=D.stats;
+  const topAtk=D.chart_dist.labels[D.chart_dist.values.indexOf(Math.max(...D.chart_dist.values,0))]||'None';
+  if(m.includes('threat')||m.includes('level')||m.includes('risk')){
+    const pct=Math.round((s.attacks/Math.max(s.total,1))*100*3);
+    return `**Threat Level: ${pct<30?'NOMINAL':pct<60?'ELEVATED':'CRITICAL'}** — ${pct}% of traffic classified as malicious. ${s.attacks} attacks blocked. Top threat: **${topAtk}**.`;
+  }
+  if(m.includes('gradient')||m.includes('model')||m.includes('accuracy')||m.includes('ml')){
+    return `**Gradient Boosting** won your experiment with **98.63% F1 score**, beating XGBoost (98.51%), Random Forest (98.47%), and all 7 others. It builds trees sequentially — each tree corrects the previous one — making it highly precise for intrusion patterns.`;
+  }
+  if(m.includes('layer')||m.includes('heal')){
+    const adapt=Object.keys(D.layers).filter(k=>k.includes('.')).length;
+    return `**${Object.keys(D.layers).length} layers active** — 3 base + **${adapt} adaptive** layers auto-created by the AI. Every time an attack is detected, a new layer with attack-specific iptables rules is spawned instantly.`;
+  }
+  if(m.includes('attack')||m.includes('summar')){
+    return `**${s.total.toLocaleString()} packets** processed. **${s.attacks} attacks** detected and blocked. ${Object.keys(D.blocked).length} IPs permanently blacklisted. Most common attack: **${topAtk}**.`;
+  }
+  if(m.includes('cic')||m.includes('dataset')){
+    return `**CIC-IDS 2018** is the Canadian Institute for Cybersecurity benchmark dataset. It contains 10 days of real network traffic with 8+ labeled attack categories, 80+ features, and ~3M records. Your model was trained on ~200K stratified samples.`;
+  }
+  return `AEGIS has processed **${s.total.toLocaleString()} packets**, blocked **${s.attacks} attacks** using the **Gradient Boosting model (98.63% accuracy)**, and auto-created **${Object.keys(D.layers).length-3} adaptive layers**. Ask anything!`;
+}
+
+function appendMsg(text,role,isClaude=false){
+  const d=document.createElement('div');
+  d.className=`msg ${role}`;
+  d.innerHTML=`<div class="msg-av">${role==='ai'?'🤖':'👤'}</div><div class="msg-bubble">${text}${isClaude?'<div style="font-size:9px;opacity:.5;margin-top:6px;font-family:var(--mono)">via Claude API</div>':''}</div>`;
+  document.getElementById('chat-msgs').appendChild(d);
+}
+function scrollChat(){const c=document.getElementById('chat-msgs');c.scrollTop=c.scrollHeight;}
+function ask(q){document.getElementById('chat-input').value=q;showPanel('ai');sendChat();}
+
+// ══════════════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════════════
+initCharts();
+renderLayers(D.layers);
+renderFeed([{time:'System',msg:'AEGIS initialized. Connecting to backend...',safe:true}],'feed-overview');
+renderFeed([{time:'System',msg:'AEGIS initialized.',safe:true}],'feed-traffic');
+renderModels();
+
+// Main loop
+async function mainLoop(){
+  await fetchAll();
+  if(connected){
+    setInterval(fetchAll,2000);
+  } else {
+    setInterval(runDemo,1300);
+    setInterval(async()=>{
+      try{const r=await fetch(API+'/status',{signal:AbortSignal.timeout(1500)});if(r.ok){connected=true;location.reload();}}catch(e){}
+    },8000);
+  }
+}
+mainLoop();
+</script>
+</body>
+</html>

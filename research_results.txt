@@ -1,0 +1,72 @@
+# Network Intrusion Detection System Research Results
+
+## 1. Model Performance Summary
+
+Accuracy: 0.9871
+Precision: 0.9817
+Recall (Sensitivity): 0.9924
+Specificity: 0.9821
+F1 Score: 0.9870
+False Positive Rate: 0.0179
+False Negative Rate: 0.0076
+
+## 2. Confusion Matrix Analysis
+
+True Negatives (TN): 1204
+False Positives (FP): 22
+False Negatives (FN): 9
+True Positives (TP): 1177
+
+## 3. Model Comparison
+
+                   Model  Accuracy  Precision   Recall  F1 Score  ROC AUC   PR AUC  Training Time
+           Random Forest  0.985904   0.985939 0.985904  0.985905 0.998789 0.998876       0.514249
+       Gradient Boosting  0.987148   0.987206 0.987148  0.987148 0.999260 0.999247      13.651145
+                 XGBoost  0.986733   0.986783 0.986733  0.986734 0.999223 0.999200       0.242432
+                LightGBM  0.986318   0.986361 0.986318  0.986319 0.999235 0.999196       0.397756
+     Logistic Regression  0.928275   0.934329 0.928275  0.928099 0.968758 0.959445       0.526932
+                     SVM  0.961857   0.963193 0.961857  0.961847 0.987957 0.986546       6.749370
+          Neural Network  0.970149   0.970156 0.970149  0.970150 0.997133 0.993437       9.097133
+Ensemble (Majority Vote)  0.987562   0.987585 0.987562  0.987563      NaN      NaN            NaN
+
+## 4. Feature Impo rtance
+
+Top 10 Most Important Features:
+             Feature  Importance  Cumulative_Importance
+            Protocol    0.231127               0.231127
+            Dst Port    0.171942               0.403069
+       Flow IAT Mean    0.107267               0.510336
+         Pkt Len Min    0.088158               0.598494
+     Log_Fwd IAT Tot    0.052019               0.650513
+        Flow IAT Std    0.042530               0.693044
+  Log_Fwd Header Len    0.038105               0.731148
+          Bwd Pkts/s    0.031860               0.763009
+      Fwd Header Len    0.024513               0.787521
+Avg_Fwd_Segment_Size    0.024214               0.811735
+
+## 5. Error Analysis
+
+Total False Positives: 22
+Total False Negatives: 9
+
+
+## 6. Model Configuration
+
+Best Hyperparameters:
+- learning_rate: 0.2
+- max_depth: 3
+- min_samples_split: 10
+- n_estimators: 100
+
+
+## 7. Visualizations
+
+The following visualization files have been generated:
+- confusion_matrix.png - Shows the raw counts of predictions
+- confusion_matrix_normalized.png - Shows percentages
+- feature_importance.png - Top 20 features by importance
+- cumulative_importance.png - Cumulative feature importance curve
+- model_comparison_f1.png - Bar chart of F1 scores across models
+- roc_curves.png - ROC curves for different models
+- precision_recall_curves.png - Precision-Recall curves
+- calibration_curves.png - Model calibration analysis
