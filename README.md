@@ -171,8 +171,7 @@ Trained on the **CICIDS 2018** (Canadian Institute for Cybersecurity Intrusion D
 
 **Ashutosh** — [github.com/ashu751](https://github.com/ashu751)
 
-B.Tech Computer Science, Bennett University  
-PR & Outreach Head, Alan Turing Club
+
 
 ---
 
